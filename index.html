@@ -79,33 +79,16 @@ function drawMatrix() {
 }
 setInterval(drawMatrix, 50);
 
-// DEVICE INFO ANIMATION WITH ACTUAL EMAIL
+// DEVICE INFO ANIMATION WITH DEVICE NAME
 const deviceName = navigator.platform + ' - ' + navigator.userAgent;
-let email = '';
-try {
-  email = localStorage.getItem('email') || 'user@example.com'; // replace with actual logged-in email logic if available
-} catch(e) {
-  email = 'user@example.com';
-}
-
 const messageEl = document.getElementById('message');
 let deviceText = '';
 let deviceIndex = 0;
-let emailText = '';
-let emailIndex = 0;
-let showEmail = false;
 function typeDeviceName() {
   if (deviceIndex < deviceName.length) {
     deviceText += deviceName[deviceIndex];
     messageEl.innerText = `Accessing device: ${deviceText}`;
     deviceIndex++;
-  } else {
-    showEmail = true;
-  }
-  if(showEmail && emailIndex < email.length){
-    emailText += email[emailIndex];
-    messageEl.innerText = `Accessing device: ${deviceName}\nLogged in email: ${emailText}`;
-    emailIndex++;
   }
 }
 setInterval(typeDeviceName, 100);
