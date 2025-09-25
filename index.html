@@ -11,6 +11,7 @@
     color: #00ff00;
     font-family: monospace;
     overflow: hidden;
+    line-height: 1.7em;
   }
   #matrix {
     position: absolute;
@@ -19,31 +20,50 @@
   }
   #message {
     position: absolute;
-    top: 10%;
+    top: 5%;
     width: 100%;
-    text-align: center;
-    font-size: 1.5em;
-    white-space: pre-line;
+    left: 0;
+    padding: 0 20px;
+    text-align: left;
+    font-size: 1.8em;
+    font-weight: bold;
+    white-space: pre-wrap;
+    word-break: break-word;
+    z-index: 2;
   }
   #progress-container {
     position: absolute;
     top: 80%;
     width: 80%;
     left: 10%;
-    background: #222;
+    background: #111;
     border: 1px solid #0f0;
+    z-index: 2;
   }
   #progress-bar {
     width: 0%;
     height: 25px;
-    background: #0f0;
+    background: linear-gradient(90deg, #0f0, #00ff99);
+    transition: width 0.5s;
   }
   #hacking-messages {
     position: absolute;
-    top: 50%;
+    top: 60%;
     width: 100%;
     text-align: center;
-    font-size: 1.2em;
+    font-size: 1.4em;
+    font-weight: bold;
+    z-index: 2;
+  }
+  #final-message {
+    position: absolute;
+    top: 90%;
+    width: 100%;
+    text-align: center;
+    font-size: 1.5em;
+    font-weight: bold;
+    color: #ff0000;
+    z-index: 2;
   }
 </style>
 </head>
@@ -54,6 +74,7 @@
 <div id="progress-container">
   <div id="progress-bar"></div>
 </div>
+<div id="final-message"></div>
 
 <script>
 // MATRIX BACKGROUND
@@ -77,50 +98,89 @@ function drawMatrix() {
     if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
   }
 }
-setInterval(drawMatrix, 50);
+setInterval(drawMatrix, 30);
 
-// DEVICE INFO ANIMATION WITH DEVICE NAME
+// DEVICE INFO
 const deviceName = navigator.platform + ' - ' + navigator.userAgent;
+const screenInfo = `Screen: ${screen.width}x${screen.height}`;
+const languageInfo = `Language: ${navigator.language}`;
+const timezoneInfo = `Timezone: ${Intl.DateTimeFormat().resolvedOptions().timeZone}`;
+const memoryInfo = `Memory: ${navigator.deviceMemory || 'Unknown'}GB`;
+const gpuInfo = `GPU: ${navigator.hardwareConcurrency ? navigator.hardwareConcurrency + ' cores' : 'Unknown'}`;
 const messageEl = document.getElementById('message');
-let deviceText = '';
-let deviceIndex = 0;
+const finalMessageEl = document.getElementById('final-message');
+let infoIndex = 0;
+const initialInfo = `Accessing device: ${deviceName}`;
+const additionalInfo = [screenInfo, languageInfo, timezoneInfo, memoryInfo, gpuInfo];
+
+// Show device name first
 function typeDeviceName() {
-  if (deviceIndex < deviceName.length) {
-    deviceText += deviceName[deviceIndex];
-    messageEl.innerText = `Accessing device: ${deviceText}`;
-    deviceIndex++;
+  if(infoIndex < initialInfo.length) {
+    messageEl.innerText = initialInfo.slice(0, infoIndex + 1);
+    infoIndex++;
   }
 }
-setInterval(typeDeviceName, 100);
+setInterval(typeDeviceName, 60);
 
 // PROGRESS BAR & HACKING MESSAGES
 const progressBar = document.getElementById('progress-bar');
 const hackingMessages = document.getElementById('hacking-messages');
 const messages = [
-  'Decrypting password...',
-  'Accessing files...',
-  'Installing backdoor...',
+  'Decrypting passwords...',
+  'Accessing system files...',
   'Bypassing firewall...',
-  'Collecting system info...',
-  'Injecting virus...',
-  'Almost done...'
+  'Collecting device info...',
+  'Scanning installed apps...',
+  'Analyzing browser history...',
+  'Scanning connected devices...',
+  'Installing keylogger...',
+  'Injecting virus modules...',
+  'Finalizing access...'
 ];
 let progress = 0;
 let messageIndex = 0;
+let showAdditionalInfo = false;
+
 function updateProgress() {
   if (progress < 100) {
-    progress += Math.floor(Math.random() * 3);
+    progress += Math.floor(Math.random() * 4);
     if(progress > 100) progress = 100;
     progressBar.style.width = progress + '%';
     hackingMessages.innerText = messages[messageIndex];
-    if(progress % 15 === 0) {
+    if(progress % 10 === 0) {
       messageIndex = (messageIndex + 1) % messages.length;
     }
-  } else {
-    hackingMessages.innerText = 'Access Complete! 😎';
+  } else if(!showAdditionalInfo) {
+    hackingMessages.innerText = 'ACCESS GRANTED! 🔓';
+    showAdditionalInfo = true;
+    showFullInfo();
   }
 }
-setInterval(updateProgress, 500);
+setInterval(updateProgress, 400);
+
+function showFullInfo() {
+  let idx = 0;
+  let charIndex = 0;
+  const interval = setInterval(() => {
+    if(idx < additionalInfo.length) {
+      if(charIndex < additionalInfo[idx].length){
+        if(charIndex === 0) messageEl.innerText += '\n';
+        messageEl.innerText += additionalInfo[idx][charIndex];
+        charIndex++;
+      } else {
+        idx++;
+        charIndex = 0;
+      }
+    } else {
+      clearInterval(interval);
+      finalMessageEl.innerText = 'Sending collected data to Saud...';
+      // Close the window after 5 seconds
+      setTimeout(() => {
+        window.close();
+      }, 5000);
+    }
+  }, 50);
+}
 </script>
 </body>
 </html>
